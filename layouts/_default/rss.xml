@@ -136,6 +136,24 @@
 
     {{- /* Tidy tags whose attribute stripping left a trailing newline. */ -}}
     {{- $content = replaceRE `(<[a-zA-Z][^<>]*?)\s+>` `$1>` $content -}}
+
+    {{- $replyByEmail := site.Params.replyByEmail -}}
+    {{- if isset .Params "replybyemail" -}}
+      {{- $replyByEmail = .Params.replyByEmail -}}
+    {{- end -}}
+    {{- $footerLinks := slice -}}
+    {{- if and $replyByEmail site.Params.Author.email -}}
+      {{- $subject := replace (urlquery (printf "Reply to %s (via RSS)" .Title)) "+" "%20" -}}
+      {{- $mailto := printf "mailto:%s?subject=%s" site.Params.Author.email $subject -}}
+      {{- $footerLinks = $footerLinks | append (printf `→ <a href="%s">Reply by email</a>` $mailto) -}}
+    {{- end -}}
+    {{- $supportURL := "support/" | absURL -}}
+    {{- $footerLinks = $footerLinks | append (printf `→ <a href="%s">Buy me a coffee ☕</a>` $supportURL) -}}
+    {{- $footer := `<hr style="border:0;border-bottom:1px solid #999;margin:2em 0 1em;"><p>Thanks for reading this post via RSS!</p>` -}}
+    {{- with $footerLinks -}}
+      {{- $footer = printf `%s<p>%s</p>` $footer (delimit . "<br>\n") -}}
+    {{- end -}}
+    {{- $content = printf "%s\n%s" $content $footer -}}
     <item>
       <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>
